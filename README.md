@@ -2,11 +2,7 @@
 
 > 34 LAN games you can play with friends without internet: board, card, mahjong, party, puzzle, and real-time. One phone or PC hosts (a hotspot is enough), everyone else scans a QR code and plays in the browser. No data plan, no app install.
 
-**[🚀 Live Demo](https://gamenest-4kww.onrender.com) — try it without installing.**
-
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
-[![CI](https://github.com/absswds/GameNest/actions/workflows/ci.yml/badge.svg)](https://github.com/absswds/GameNest/actions/workflows/ci.yml)
-[![Android APK](https://github.com/absswds/GameNest/actions/workflows/android-apk.yml/badge.svg)](https://github.com/absswds/GameNest/actions/workflows/android-apk.yml)
 [![Node.js](https://img.shields.io/badge/Node.js-18%2B-43853d.svg)](https://nodejs.org/)
 [![Express](https://img.shields.io/badge/Express-4.x-lightgrey.svg)](https://expressjs.com/)
 [![Games](https://img.shields.io/badge/Games-34-blue.svg)](#game-catalog)
@@ -31,8 +27,8 @@ Since then it has become our go-to for dorm nights, parties, family evenings, an
 - **34 games**: board games, poker, mahjong, party games, deduction, social deduction, puzzle races, and real-time battles, for 2 players up to a whole group.
 - **Bots fill empty seats**: most turn-based games have AI players, so you can also practise alone.
 - **Reconnect and resume**: drop out or leave by accident and the lobby's resume card puts you back in your seat.
-- **Hidden info stays hidden**: hands and roles are only sent to their owner, so nobody can peek at the network traffic.
-- **Chinese and English** UI and rules tutorials.
+- **Hidden info stays hidden**: hands and roles are only sent to their owner, so nobody can peek at the network traffic. A player who already finished the UNO round can look at another hand only after that player agrees, and the owner can stop the sharing at any time.
+- **Czech and English** UI and rules tutorials. Czech is the default (Czech and Slovak browsers start in Czech) and the lobby has a language switch.
 - **No accounts, no ads, no tracking**: Apache-2.0, with a simple stack (Express 4 + `ws` + plain JS, no build step) that makes adding a game easy.
 - **AI agents can play too**: the optional MCP server (`mcp/`) lets Claude, Cursor, Codex and other agents join a room as a normal seat. See [mcp/README.md](mcp/README.md).
 
@@ -75,7 +71,7 @@ Other phones, tablets, or laptops on the same WiFi can join with:
 http://<host-ip>:3000
 ```
 
-If port `3000` is busy, the server automatically tries the next free port and prints the address it ended up on. Set `PORT=xxxx` to choose one yourself.
+If port `3000` is busy, the server automatically tries the next free port (up to 5 attempts) and prints the address it ended up on. Set `PORT=xxxx` to choose one yourself — with `PORT` set explicitly the server stays on that port and exits instead of moving to another one.
 
 ## How It Works
 
@@ -90,11 +86,13 @@ If port `3000` is busy, the server automatically tries the next free port and pr
 
 | Category | Games |
 | --- | --- |
-| Board Games | Tic-Tac-Toe, Gomoku, Chinese Chess, Chess, Checkers, Connect Four, Reversi, Go 9x9, Battleship |
-| Cards & Tiles | Texas Hold'em, Dou Dizhu, Davinci Code, Rummikub, Liar's Bar, Big Two, Mahjong (Sichuan & Cantonese), Hearts, Three Kingdoms Showdown |
-| Party | Monopoly, Flight Chess, Draw & Guess, UNO, Number Bomb, Old Maid, Exploding Kittens, Truth or Dare, Werewolf |
-| Puzzle | Sheep Tile, 24 Game, Sudoku, 2048, Minesweeper Race |
-| Real-time | Suika Battle, Snake Battle |
+| Board Games | Tic Tac Toe, Gomoku, Chinese Chess, Chess, Checkers, Connect Four, Reversi, Go 9x9, Battleship |
+| Cards & Tiles | Davinci Code, Dou Dizhu, Rummikub, Liar's Bar, Big Two, Mahjong (Sichuan & Cantonese), Texas Hold'em, Hearts, Three Kingdoms Showdown |
+| Party | UNO, Exploding Kittens, Number Bomb, Old Maid, Flight Chess (Ludo), Monopoly, Draw & Guess, Truth or Dare, Werewolf |
+| Puzzle | 2048, Sudoku, 24 Game, Minesweeper Race, Sheep Tile |
+| Real-time | Snake Battle, Suika Battle |
+
+The lobby shows 34 cards. Mahjong is one card that starts in Sichuan mode; the Cantonese ruleset is selected in the table settings. Draw & Guess and Truth or Dare are human-only, and 31 of the 35 game modes have an AI opponent.
 
 ## Commands
 
@@ -106,7 +104,7 @@ npm run test:monopoly # run focused Monopoly tests
 npm run build:desktop # build Windows standalone exe
 ```
 
-CI currently runs `npm run check` and `npm test` (including the MCP server tests) on GitHub Actions.
+CI runs `npm run check` and `npm test` (including the MCP server tests) on Node.js 18, 20, 22 and 24.
 
 ## Live Game Log
 
@@ -131,6 +129,7 @@ GAMENEST_LOG=0 npm start
 
 - Requires Node.js `18+`
 - HTTP and WebSocket share port `3000`
+- With `PORT` set, the server does not fall back to another port
 - Best fit for laptops, desktops, classrooms, and home LAN play
 
 ### Android host
@@ -159,14 +158,13 @@ Then open `android/` in Android Studio and run the app. Full setup details live 
 |-- tests/                    # node:test regression suites
 |-- android/                  # Android Studio wrapper project (incl. nodejs-mobile main.js)
 |-- mcp/                      # optional MCP server: let an AI agent join a room as a player
-|-- docs/                     # architecture and release notes
-`-- archive/                  # local archive (not tracked by git)
+`-- docs/                     # architecture and release notes
 ```
 
 More details:
 
 - `lang/` — server-side text packs
-- `public/js/lang/` — browser language packs
+- `public/js/lang/` — browser language packs (Czech and English), generated by `scripts/i18n-cs.js` for Czech
 - `public/js/game-catalog.js` — built-in game metadata
 - `scripts/generate-cover-art.js` — cover art generator
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) explains the server, WebSocket, and renderer flow.

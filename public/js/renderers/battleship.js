@@ -4,8 +4,7 @@
 
   var ROWS = 10, COLS = 10;
   var SHIP_SIZES = [5, 4, 3, 3, 2];
-  var SHIP_LABELS = { carrier: '航母', battleship: '战列', cruiser: '巡洋', submarine: '潜艇', destroyer: '驱逐' };
-  var SHIP_LABELS_EN = { carrier: 'Carrier', battleship: 'Battleship', cruiser: 'Cruiser', submarine: 'Submarine', destroyer: 'Destroyer' };
+  var SHIP_LABELS = { carrier: 'Carrier', battleship: 'Battleship', cruiser: 'Cruiser', submarine: 'Submarine', destroyer: 'Destroyer' };
 
   var canvas, ctx, W, H;
   var cs;
@@ -28,13 +27,15 @@
     shotBoard: 'enemy',
   };
 
-  function getLang() {
-    return (window.__ACTIVE_LANG === 'en') ? 'en' : 'zh';
+  // Canvas text goes through the shared language packs, so Czech (the app
+  // default) gets Czech labels instead of the old Chinese fallback.
+  function tx(key, fallback) {
+    var value = typeof window._t === 'function' ? window._t(key) : key;
+    return value === key ? fallback : value;
   }
 
   function shipLabel(type) {
-    var labels = getLang() === 'en' ? SHIP_LABELS_EN : SHIP_LABELS;
-    return labels[type] || type;
+    return tx('bs_ship_' + type, SHIP_LABELS[type] || type);
   }
 
   // ---- Drawing helpers ----
@@ -246,8 +247,7 @@
 
   function drawControlButton() {
     if (!lay.btn) return;
-    var isZh = getLang() === 'zh';
-    var label = isZh ? ('⟳ ' + (placeOrientation === 'h' ? '横放' : '竖放')) : ('⟳ ' + (placeOrientation === 'h' ? 'Horiz' : 'Vert'));
+    var label = '⟳ ' + (placeOrientation === 'h' ? tx('bs_orient_h', 'Horiz') : tx('bs_orient_v', 'Vert'));
     var b = lay.btn;
     ctx.fillStyle = '#c8a45c';
     rrect(b.x, b.y, b.w, b.h, 14);
@@ -278,7 +278,7 @@
     ctx.font = '600 11px "Figtree", sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'bottom';
-    ctx.fillText(getLang() === 'en' ? 'Drag onto your board · tap to rotate' : '拖到棋盘上 · 轻点旋转', t.x + t.w / 2, t.y - 10);
+    ctx.fillText(tx('bs_tray_hint', 'Drag onto your board · tap to rotate'), t.x + t.w / 2, t.y - 10);
   }
 
   // Board cell the dragged ship would start at (pointer holds the ship's middle)
@@ -395,8 +395,8 @@
     ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
 
     var oy = lay.oy;
-    var myLabel = getLang() === 'en' ? 'My Fleet' : '我的舰队';
-    var enemyLabel = getLang() === 'en' ? 'Enemy Waters' : '敌方海域';
+    var myLabel = tx('bs_my_fleet', 'My Fleet');
+    var enemyLabel = tx('bs_enemy_waters', 'Enemy Waters');
 
     if (lay.compact) {
       drawGrid(lay.enemyOx, oy, enemyLabel, state.enemyBoard, true, state, pi);
@@ -436,26 +436,23 @@
 
     if (state.phase === 'placing') {
       var isMyTurn = stillPlacing(state, pi);
-      var placing = getLang() === 'en' ? 'Place your ' : '放置 ';
       var shipType = shipLabel(SHIP_SIZES[state.placedCount[pi]] >= 5 ? 'carrier' :
         SHIP_SIZES[state.placedCount[pi]] >= 4 ? 'battleship' :
         SHIP_SIZES[state.placedCount[pi]] >= 3 ? (state.placedCount[pi] < 3 ? 'cruiser' : 'submarine') : 'destroyer');
       var sizeStr = ' (' + String(SHIP_SIZES[state.placedCount[pi]]) + ')';
       var txt = isMyTurn
-        ? placing + shipType + sizeStr + (getLang() === 'en' ? ' — drag it or tap a cell' : '：拖到棋盘或点格子')
-        : (getLang() === 'en' ? 'Waiting for opponent to place...' : '等待对手放置...');
+        ? tx('bs_place_ship', 'Place your %s%s — drag it or tap a cell').replace('%s', shipType).replace('%s', sizeStr)
+        : tx('bs_wait_place', 'Waiting for opponent to place...');
       ctx.fillText(txt, W / 2, 16);
     } else if (state.phase === 'shooting') {
       var isMyTurn2 = state.currentPlayer === pi;
       var txt2 = isMyTurn2
-        ? (getLang() === 'en' ? 'Your turn — click enemy grid to fire!' : '轮到你 — 点击敌方海域开火！')
-        : (getLang() === 'en' ? 'Waiting for opponent to fire...' : '等待对手开火...');
+        ? tx('bs_your_turn', 'Your turn — click enemy grid to fire!')
+        : tx('bs_wait_fire', 'Waiting for opponent to fire...');
       ctx.fillText(txt2, W / 2, 16);
     } else if (state.phase === 'over') {
       var won = state.winner === pi;
-      var txt3 = won
-        ? (getLang() === 'en' ? 'Victory!' : '胜利！')
-        : (getLang() === 'en' ? 'Defeat' : '败北');
+      var txt3 = won ? tx('bs_victory', 'Victory!') : tx('bs_defeat', 'Defeat');
       ctx.fillStyle = won ? '#2e7d32' : '#c62828';
       ctx.font = 'bold 16px "Figtree", sans-serif';
       ctx.fillText(txt3, W / 2, 16);

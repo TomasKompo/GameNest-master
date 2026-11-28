@@ -259,7 +259,6 @@ module.exports = {
   'tf_not_24': 'Result is not 24',
 
   // UNO (uno_)
-  'uno_have_playable_card': 'You have a playable card',
   'uno_card_not_in_hand': 'Card not in hand',
   'uno_must_draw_or_play': 'Draw a card or play the one you drew',
   'uno_cannot_play_card': 'Cannot play this card',

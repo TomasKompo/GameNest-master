@@ -283,7 +283,7 @@
       "players": "4 hráči",
       "duration": "~20 min",
       "category": "Karty a kameny",
-      "tags": ["Karetní","Strategie"],
+      "tags": ["Podvádění","Strategie"],
     },
     "truthdare": {
       "name": "Pravda nebo odvaha",

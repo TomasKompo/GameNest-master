@@ -619,10 +619,6 @@
         }
         if (window._sfx) window._sfx.play('error');
         // UNO-specific hints: show a toast instead of a harsh error.
-        if (msg.code === 'uno_have_playable_card') {
-          showToast(_t('uno_have_playable_hint'));
-          return;
-        }
         if (msg.code === 'uno_cannot_play_card') {
           showToast(_t('uno_cannot_play'));
           return;
@@ -645,6 +641,10 @@
         }
         if (msg.code === 'uno_choose_color_required') {
           showToast(_t('uno_choose_color'));
+          return;
+        }
+        if (msg.code === 'uno_only_identical') {
+          showToast(_t('uno_pair_hint'));
           return;
         }
         if (msg.code === 'g_not_your_turn') {
@@ -960,6 +960,8 @@
         optionsEl.style.display = 'block';
         var unoZero = roomOptions.unoZero !== false;
         var unoSeven = roomOptions.unoSeven !== false;
+        var unoJumpIn = roomOptions.unoJumpIn !== false;
+        var unoPairs = roomOptions.unoPairs !== false;
         var unoCall = roomOptions.unoCallSeconds || 8;
         var unoSel = 'background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:4px 8px;font-size:14px;';
         var unoCallOpts = '';
@@ -977,6 +979,14 @@
               '<input type="checkbox" style="margin-top:3px;" ' + (unoSeven ? 'checked' : '') + ' onchange="window._setGameOption(\'unoSeven\', this.checked)">' +
               '<span>' + _t('uno_rule_seven') + '<span style="display:block;font-size:12px;color:var(--text-muted);font-weight:400;">' + _t('uno_rule_seven_hint') + '</span></span>' +
             '</label>' +
+            '<label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;margin-bottom:8px;">' +
+              '<input type="checkbox" style="margin-top:3px;" ' + (unoJumpIn ? 'checked' : '') + ' onchange="window._setGameOption(\'unoJumpIn\', this.checked)">' +
+              '<span>' + _t('uno_rule_jump_in') + '<span style="display:block;font-size:12px;color:var(--text-muted);font-weight:400;">' + _t('uno_rule_jump_in_hint') + '</span></span>' +
+            '</label>' +
+            '<label style="display:flex;align-items:flex-start;gap:10px;cursor:pointer;font-size:14px;margin-bottom:8px;">' +
+              '<input type="checkbox" style="margin-top:3px;" ' + (unoPairs ? 'checked' : '') + ' onchange="window._setGameOption(\'unoPairs\', this.checked)">' +
+              '<span>' + _t('uno_rule_pairs') + '<span style="display:block;font-size:12px;color:var(--text-muted);font-weight:400;">' + _t('uno_rule_pairs_hint') + '</span></span>' +
+            '</label>' +
             '<label style="display:flex;align-items:center;gap:10px;cursor:pointer;font-size:14px;">' +
               _t('uno_call_seconds') + ': <select onchange="window._setGameOption(\'unoCallSeconds\', parseInt(this.value))" style="' + unoSel + '">' + unoCallOpts + '</select>' +
             '</label>' +
@@ -987,6 +997,8 @@
             '<div style="font-size:13px;color:var(--text-muted)">' +
               _t('uno_rule_zero') + ': ' + (unoZero ? _t('uno_on') : _t('uno_off')) + ' ・ ' +
               _t('uno_rule_seven') + ': ' + (unoSeven ? _t('uno_on') : _t('uno_off')) + ' ・ ' +
+              _t('uno_rule_jump_in') + ': ' + (unoJumpIn ? _t('uno_on') : _t('uno_off')) + ' ・ ' +
+              _t('uno_rule_pairs') + ': ' + (unoPairs ? _t('uno_on') : _t('uno_off')) + ' ・ ' +
               _t('uno_call_seconds') + ': ' + unoCall + ' s' +
             '</div>';
         }
@@ -1100,7 +1112,7 @@
             '<button class="btn" style="margin-top:6px;padding:5px 14px;font-size:13px;" onclick="window._tdSaveCustom()">' + _t('save_custom_decks') + '</button>' +
             '<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">' + _t('truthdare_rule_hint') + '</div>';
         } else {
-          var tdNames = tdDecks.filter(function(d) { return tdEnabled.indexOf(d[0]) >= 0; }).map(function(d) { return d[1]; }).join('、');
+          var tdNames = tdDecks.filter(function(d) { return tdEnabled.indexOf(d[0]) >= 0; }).map(function(d) { return d[1]; }).join(', ');
           var truthCount = (roomOptions.customTruths || '').split(/\r?\n|[;；]/).filter(function(x) { return x.trim(); }).length;
           var dareCount = (roomOptions.customDares || '').split(/\r?\n|[;；]/).filter(function(x) { return x.trim(); }).length;
           optionsEl.innerHTML =
@@ -1175,7 +1187,7 @@
               '<button class="btn" style="margin-top:4px;padding:4px 14px;font-size:13px;" onclick="window._setGameOption(\'customWords\', document.getElementById(\'optDgCustom\').value)">' + _t('save_custom_words') + '</button>' +
             '</div>';
         } else {
-          var catNames = dgCats.filter(function(c){ return selCats.indexOf(c[0]) >= 0; }).map(function(c){ return c[1]; }).join('、');
+          var catNames = dgCats.filter(function(c){ return selCats.indexOf(c[0]) >= 0; }).map(function(c){ return c[1]; }).join(', ');
           var customCount = (roomOptions.customWords || '').split(/[,，\n\s]+/).filter(function(w){ return w.trim(); }).length;
           optionsEl.innerHTML =
             '<div style="font-size:13px;font-weight:600;margin-bottom:4px;">' + _t('game_settings') + '</div>' +
@@ -1676,6 +1688,21 @@
       isWin = state.winners.indexOf(playerIndex) >= 0;
       txt = isWin ? _t('you_win') : _t('you_lose');
       sub = _t(winner === -2 ? 'sg_win_lord' : winner === -3 ? 'sg_win_rebel' : 'sg_win_spy');
+    } else if (game === 'uno' && state) {
+      // UNO is played for the full 1..N ranking: the first seat without cards
+      // wins, everybody else keeps playing for the remaining places.
+      var order = Array.isArray(state.finished) ? state.finished.slice() : [];
+      for (var seat = 0; seat < (state.hands || []).length; seat++) {
+        if (order.indexOf(seat) === -1) order.push(seat);
+      }
+      var myPlace = order.indexOf(playerIndex) + 1;
+      isWin = myPlace === 1;
+      txt = isWin ? _t('you_win') : _tf('uno_place', myPlace);
+      var rankNames = [];
+      for (var rank = 0; rank < order.length; rank++) {
+        rankNames.push((rank + 1) + '. ' + (order[rank] === playerIndex ? _t('you') : window.getPlayerName(order[rank])));
+      }
+      sub = _t('uno_ranking') + ': ' + rankNames.join(' · ');
     } else if (game === 'werewolf' && state && state.roles) {
       // -2 wolves win, -3 village wins
       var wolfSide = state.roles[playerIndex] === 'wolf';

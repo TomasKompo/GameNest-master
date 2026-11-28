@@ -460,16 +460,19 @@
     },
     uno: {
       sections: [
-        { h: 'Goal', p: 'UNO is for 2-6 players, 7 cards each. The first player to empty their hand wins. The deck is the standard 108 cards: numbers 0-9, skip, reverse and draw two in each colour, plus 4 wild and 4 wild draw four.' },
+        { h: 'Goal', p: 'UNO is for 2-6 players, 7 cards each. The first player to empty their hand takes 1st place; the others keep playing until every place down to last is decided. The deck is the standard 108 cards: numbers 0-9, skip, reverse and draw two in each colour, plus 4 wild and 4 wild draw four.' },
         { h: 'Playing cards', steps: [
           'The first discard is always a number card, so no effect fires before the first turn. Player 0 starts and play goes clockwise unless a Reverse changes it.',
           'Play a card that matches the top card by colour, number or symbol. A wild card can always be played and sets a new colour; a +4 may only be played when you hold no card of the current colour.',
-          'With no playable card, draw one. If the drawn card is playable you may play it right away or press End turn.',
+          'You may draw one card on your turn even when you hold a playable card. If the drawn card is playable you may play it right away or press End turn.',
+          'Jump-in: if the pile shows exactly the card you hold (same colour and symbol), you may play it even when it is not your turn — but only until the player whose turn it is has played.',
         ] },
         { h: 'Action cards', p: 'Skip makes the next player miss a turn. Reverse flips the direction (with two players it acts like a skip). Draw two makes the next player draw 2 and miss a turn; wild draw four draws 4 and misses a turn. +2 and +4 never stack, and +4 is never challenged — the next player simply draws.' },
+        { h: 'Pairs', p: 'Two identical cards in hand may be played together as one move. Every card counts: two +2 make the next player draw 4, two skips make two players miss, two 7s swap hands twice. A pair of wild cards picks one colour for both. The host can switch pairs and jump-in off before the game starts.' },
         { h: 'Zero and seven rules', p: 'Zero rule: playing a 0 passes every hand to the next player in the current direction. Seven rule: playing a 7 lets you swap your whole hand with any player at the table. The host can turn either rule off before the game starts.' },
         { h: 'Calling UNO', p: 'When a player is left with exactly one card, a big UNO button appears full-screen for everyone. The first click decides: the one-card player is safe, or draws 2 penalty cards. Missing the timer also costs 2 cards.' },
-        { h: 'End of the game', p: 'The first player to empty their hand wins. The last card may be an action card and its effect still resolves. If the draw pile runs out, the discard pile (keeping its top card) is reshuffled into a new draw pile.' },
+        { h: 'Spectators', p: 'Once your hand is empty you keep your place and become a spectator: you can no longer play cards, but you may click a player who is still in the game and ask to see their hand. That player has to allow it first, and only then are their cards shown to you; on their table an eye icon with your name appears. They can stop the sharing again at any time.' },
+        { h: 'End of the game', p: 'The first player without cards wins and takes 1st place. The others keep playing for 2nd, 3rd and so on, and the last player still holding cards ends last. The final card may be an action card and its effect still resolves. The pile is unlimited — discards are shuffled back and, if needed, a fresh deck is added — so the game never ends just because the draw pile ran out.' },
       ]
     },
     doudizhu: {

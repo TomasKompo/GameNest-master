@@ -59,16 +59,19 @@
     },
     uno: {
       sections: [
-        { h: 'Cíl', p: 'Zbav se jako první všech karet. Hraje 2–6 hráčů, každý začíná se 7 kartami. Balíček má 108 karet: čísla 0–9, přeskočení, otočení, +2, divokou a divokou +4.' },
+        { h: 'Cíl', p: 'Zbav se jako první všech karet a bereš 1. místo. Hra ale nekončí: ostatní hrají dál, dokud není rozhodnuto o všech místech až po poslední. Hraje 2–6 hráčů, každý začíná se 7 kartami. Balíček má 108 karet: čísla 0–9, přeskočení, otočení, +2, divokou a divokou +4.' },
         { h: 'Jak hrát', steps: [
           'První otočená karta je vždy číslo, takže nic nespouští. Začíná hráč na sedadle 0 a hraje se po směru hodinových ručiček.',
           'Zahraj kartu stejné barvy, stejného čísla nebo stejného symbolu, jako má vrchní karta. Divokou kartu můžeš zahrát vždy a zvolit novou barvu; +4 jen tehdy, když v ruce nemáš kartu aktuální barvy.',
-          'Když nemáš hratelnou kartu, dober si jednu. Pokud je líznutá karta hratelná, můžeš ji hned zahrát, nebo tah ukončit tlačítkem „Ukončit tah“.',
+          'Líznout si můžeš kdykoli ve svém tahu, i když máš hratelnou kartu. Pokud je líznutá karta hratelná, můžeš ji hned zahrát, nebo tah ukončit tlačítkem „Ukončit tah“.',
+          'Přiskočení: leží-li na balíku úplně stejná karta, jakou máš v ruce (stejná barva i symbol), můžeš ji zahrát i mimo své kolo – ale jen do chvíle, než hráč na tahu zahraje.',
         ] },
         { h: 'Speciální karty', p: 'Přeskočení vynechá dalšího hráče. Otočení změní směr hry; ve dvou hráčích funguje jako přeskočení. +2 nutí dalšího hráče líznout si 2 karty a vynechat tah, +4 čtyři karty a vynechat tah. Karty +2 a +4 se nesčítají a +4 se nevyzývá — další hráč si prostě bere karty.' },
+        { h: 'Dvojice', p: 'Dvě úplně stejné karty můžeš položit najednou jako jeden tah. Počítá se každá karta: dvě +2 pošlou dalšímu hráči 4 karty, dvě přeskočení vynechají dva hráče, dvě sedmičky vymění ruce dvakrát. U dvou divokých karet vybíráš barvu jen jednou. Hostitel může dvojice i přiskakování před startem vypnout.' },
         { h: 'Nula a sedmička', p: 'Pravidlo nuly: kdo zahraje 0, předá celou ruku dalšímu hráči ve směru hry a dostane ruku od předchozího hráče. Pravidlo sedmičky: kdo zahraje 7, může si vyměnit celou ruku s libovolným hráčem u stolu. Obě pravidla lze před startem vypnout v nastavení hry.' },
         { h: 'Volání UNO', p: 'Jakmile někomu po zahrání zůstane jediná karta, objeví se všem hráčům přes celou obrazovku velké tlačítko UNO. Kdo klikne první, rozhodne: hráč s jednou kartou je v bezpečí, nebo si bere 2 trestné karty. Kdo do vypršení času neklikne, bere si 2 karty.' },
-        { h: 'Konec a nastavení', p: 'Vyhrává hráč, který se jako první zbaví všech karet. Poslední kartou může být i speciální karta a její efekt se ještě vyřeší. Před spuštěním hry hostitel nastavuje pravidlo nuly, pravidlo sedmičky a čas na zakřičení UNO.' },
+        { h: 'Pozorovatel', p: 'Kdo už dohrál, zůstává u stolu jako pozorovatel: nemůže hrát karty, ale může kliknout na hráče, který ještě hraje, a požádat ho o pohled do karet. Hráč to musí nejdřív povolit – teprve pak se karty ukážou a jemu se u jména objeví očičko s tvým jménem. Kdykoli může sledování zase vypnout.' },
+        { h: 'Konec a pořadí', p: 'Kdo se zbaví karet jako první, bere 1. místo. Ostatní hrají dál o 2., 3. a další místa a poslední hráč s kartami skončí poslední. Poslední kartou může být i speciální karta a její efekt se ještě vyřeší. Balík se doplňuje donekonečna (odhozené karty se zamíchají zpět, případně se přidá nový balíček), takže hra nikdy neskončí jen proto, že došly karty. V nastavení jde vypnout pravidlo nuly, sedmičky, přiskakování a dvojice a nastavit čas na zakřičení UNO.' },
       ]
     },
     doudizhu: {

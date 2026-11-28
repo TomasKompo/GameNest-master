@@ -256,7 +256,6 @@ module.exports = {
   'tf_not_24': '结果不等于24',
 
   // UNO (uno_)
-  'uno_have_playable_card': '你有可出的牌',
   'uno_card_not_in_hand': '手上没有这张牌',
   'uno_must_draw_or_play': '摸一张牌，或出刚摸到的牌',
   'uno_cannot_play_card': '不能出这张牌',

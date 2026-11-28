@@ -818,6 +818,8 @@ function skipDisconnectedTurn(room) {
     : Math.max(1, room.maxPlayers || 0, ...active);
   for (let offset = 1; offset <= seatCount; offset++) {
     const candidate = (cp + offset) % seatCount;
+    // Games with eliminations (UNO ranking) never hand the turn to a finished seat.
+    if (gameMod && typeof gameMod.isSeatOut === 'function' && gameMod.isSeatOut(state, candidate)) continue;
     if (active.has(candidate)) {
       // Update whichever field the game uses for current actor
       if (gameMod && gameMod.getCurrentActor) {
@@ -917,6 +919,11 @@ function swapMatchSeats(room) {
 function broadcastGameView(room, msgType) {
   const t = msgType || 'game_state';
   const gameMod = gameRegistry[room.game];
+  // UNO: a bot never refuses a spectator, so reveal its hand right away.
+  if (room.game === 'uno' && gameMod && typeof gameMod.autoApproveBotSpectators === 'function' && room.bots && room.bots.size) {
+    try { gameMod.autoApproveBotSpectators(room.state, (seat) => room.bots.has(seat)); }
+    catch (e) { console.error('[uno spectate]', e.message); }
+  }
   const players = roomPlayersList(room);
   tallyMatch(room);
   tallyProfileStats(room);
@@ -1972,6 +1979,8 @@ wss.on('connection', (ws, req) => {
         requireBreak: { type: 'boolean'},
         unoZero: { type: 'boolean' },
         unoSeven: { type: 'boolean' },
+        unoJumpIn: { type: 'boolean' },
+        unoPairs: { type: 'boolean' },
         unoCallSeconds: { type: 'number', min: 3, max: 20 },
         bloodBattle: { type: 'boolean' },
         randomBoards: { type: 'boolean' },

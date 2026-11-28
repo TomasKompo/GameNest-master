@@ -146,35 +146,34 @@ window.TUTORIALS_CS = {
     "sections": [
       {
         "h": "Gól",
-        "p": "UNO je pro 2-6 hráčů, každý po 7 kartách. Vyhrává hráč, který jako první vyprázdní ruku. Balíček je standardních 108 karet: čísla 0-9, přeskočit, obrátit a líznout dvě v každé barvě, plus 4 divoké a 4 divoké čtyři."
+        "p": "UNO je pro 2-6 hráčů, každý po 7 kartách. První hráč, který vyprázdní svou ruku, zaujímá 1. místo; ostatní pokračují ve hře, dokud není rozhodnuto o každém posledním místě. Balíček je standardních 108 karet: čísla 0-9, přeskočit, obrátit a líznout dvě v každé barvě, plus 4 divoké a 4 divoké čtyři."
       },
       {
-        "h": "Hrací karty",
-        "p": "První odhození není nikdy divoké a nemá žádný účinek a začíná hráč 0. Kartu lze zahrát, pokud se shoduje s horní kartou číslem nebo symbolem nebo pokud odpovídá aktuální barvě. Divoké karty lze vždy hrát a nastavit novou barvu."
-      },
-      {
-        "h": "Výkres",
-        "p": "Můžete si líznout pouze tehdy, když nemáte žádnou hratelnou kartu, jinak vám bude řečeno, že máte hratelnou kartu. Doberete si 1 kartu a váš tah končí a taženou kartu nelze okamžitě zahrát."
+        "h": "Hrací karty"
       },
       {
         "h": "Akční karty",
-        "p": "Přeskočení způsobí, že další hráč vynechá tah. Reverse mění směr a se dvěma hráči to funguje jako přeskočení. Draw two přidá 2 k penalizaci, která se může sčítat. Zatímco trest čeká, můžete přidat pouze remízu dva nebo remízu čtyři, jinak musíte losovat celý nashromážděný trest."
+        "p": "Přeskočení způsobí, že další hráč vynechá tah. Reverse otočí směr (ve dvou hráčích to funguje jako přeskočení). Tažení 2 způsobí, že další hráč si vezme 2 a mine tah; wild draw čtyři draws 4 a minul tah. +2 a +4 se nikdy nehromadí a +4 se nikdy nevyzývá – další hráč si jednoduše lízne."
       },
       {
-        "h": "Divoká remíza čtyři a výzvy",
-        "p": "Po divokém losování čtyři se cíl rozhodne přijmout (táhnout 4 a vynechat tah) nebo výzvu. Výzva ověřuje, zda hráč před zahráním držel kartu předchozí barvy. Pokud ano, výzva uspěje: hráč si vylosuje 4 a vyzyvatel hraje jako další. Pokud ne, výzva selže: vyzyvatel si lízne 6 a mine tah."
+        "h": "Páry",
+        "p": "Dvě identické karty v ruce lze hrát společně jako jeden tah. Každá karta se počítá: dvě +2 způsobí, že si další hráč vezme 4, dvě přeskočení způsobí, že dva hráči minou, dvě sedmičky si dvakrát vymění ruce. Dvojice divokých karet vybere jednu barvu pro obě. Hostitel může vyměnit páry a zaskočit před začátkem hry."
+      },
+      {
+        "h": "Pravidla nula a sedm",
+        "p": "Nulové pravidlo: zahrání 0 předá každou handu dalšímu hráči v aktuálním směru. Pravidlo sedmičky: zahrání sedmičky vám umožní vyměnit si celou ruku s kterýmkoli hráčem u stolu. Hostitel může kterékoli pravidlo vypnout před začátkem hry."
       },
       {
         "h": "Volám UNO",
-        "p": "Když se chystáte zahrát svou předposlední kartu a zbývá vám jedna, musíte během svého tahu stisknout UNO. Pokud zahrajete svou poslední kartu, aniž byste zavolali UNO, okamžitě prohráváte a vyhrává další hráč."
+        "p": "Když hráči zbyde přesně jedna karta, na celé obrazovce se všem zobrazí velké tlačítko UNO. První kliknutí rozhoduje: hráč s jednou kartou je v bezpečí, nebo si lízne 2 trestné karty. Chybějící časovač také stojí 2 karty."
       },
       {
-        "h": "Docházejí karty",
-        "p": "Když dojde dobírací balíček, odhazovací balíček (ponechá si vrchní kartu) se zamíchá na nový dobírací balíček."
+        "h": "Diváci",
+        "p": "Jakmile je vaše ruka prázdná, zachováte si své místo a stanete se divákem: již nemůžete hrát karty, ale můžete kliknout na hráče, který je stále ve hře, a požádat o zobrazení jeho ruky. Tento hráč to musí nejprve povolit a teprve potom se vám ukáží jeho karty; na jejich stole se objeví ikona oka s vaším jménem. Sdílení mohou kdykoli znovu zastavit."
       },
       {
-        "h": "Tipy",
-        "p": "Nechte si divoké karty pro dokončení. Sledujte, které barvy soupeři chybí a přepněte na ty. Před zahráním do poslední karty nezapomeňte zavolat UNO."
+        "h": "Konec hry",
+        "p": "První hráč bez karet vyhrává a zaujímá 1. místo. Ostatní hrají o 2., 3. a tak dále a poslední hráč, který stále drží karty, končí poslední. Poslední kartou může být akční karta a její účinek stále platí. Hromada je neomezená – odhozené karty se zamíchají zpět a v případě potřeby se přidá nový balíček – takže hra nikdy nekončí jen proto, že došel dobírací balíček."
       }
     ]
   },

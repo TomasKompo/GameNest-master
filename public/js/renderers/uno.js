@@ -120,6 +120,9 @@
     '.uno-hint.warn{color:#d63a2f;font-weight:700;}' +
     '.uno-dir{font-size:11px;color:var(--text-muted);letter-spacing:2px;}' +
     '.uno-last{display:flex;align-items:center;justify-content:center;gap:7px;min-height:34px;font-size:12px;color:var(--text-muted);font-weight:600;}' +
+    '.uno-ranking{min-height:16px;text-align:center;font-size:12px;color:var(--text-muted);font-weight:600;}' +
+    '.uno-card.jump-in{box-shadow:0 3px 9px rgba(0,0,0,.18),0 0 0 2px #fff,0 0 0 5px rgba(226,140,32,.9);}' +
+    '.uno-opp-badge.place{background:#c8a45c;color:#241d0e;}' +
     '.uno-last-name{max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}' +
     '.uno-mini{position:relative;width:24px;height:34px;border-radius:4px;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.22);flex-shrink:0;}' +
     '.uno-mini .uf-num{font-size:11px;letter-spacing:0;}' +
@@ -132,6 +135,17 @@
     '.uno-swap-option:active{transform:scale(.98);}' +
     '.uno-swap-option .swap-count{font-size:12px;color:var(--text-muted);font-weight:600;}' +
     '.uno-swap-skip{margin-top:12px;width:100%;}' +
+    '.uno-spectators{display:flex;flex-direction:column;gap:6px;align-items:center;font-size:12px;}' +
+    '.uno-watch-row{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;background:var(--bg);border-radius:10px;padding:5px 9px;font-weight:600;max-width:100%;}' +
+    '.uno-watch-row.watching{box-shadow:inset 0 0 0 1px var(--border);}' +
+    '.uno-watch-eye{font-size:14px;line-height:1;}' +
+    '.uno-watch-name{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}' +
+    '.uno-watch-btn{border:1px solid var(--border);background:var(--surface);border-radius:8px;padding:3px 9px;font:inherit;font-size:11px;font-weight:700;cursor:pointer;color:var(--text);}' +
+    '.uno-watch-btn.accent{background:var(--accent);border-color:var(--accent);color:#fff;}' +
+    '.uno-watch-title{text-align:center;font-size:11px;font-weight:700;color:var(--text-muted);margin-bottom:2px;}' +
+    '.uno-watch{display:flex;flex-direction:column;gap:2px;}' +
+    '.uno-card.watched{cursor:default;width:46px;height:70px;--cw:46px;}' +
+    '.uno-opp-badge.watch{background:#5b6bd6;color:#fff;}' +
     '.uno-race{z-index:60;background:rgba(20,18,14,.72);backdrop-filter:blur(4px);}' +
     '.uno-race-card{display:flex;flex-direction:column;align-items:center;gap:12px;padding:0 20px;text-align:center;}' +
     '.uno-race-title{font-size:13px;letter-spacing:4px;color:#fff;opacity:.8;font-weight:800;text-transform:uppercase;}' +
@@ -180,10 +194,12 @@
     handSig: null,
     handLen: 0,
     unoResultAt: null,
+    spectateAt: null,
     raceTick: null,
   };
-  var pendingWildCard = null;
-  var pendingSevenCard = null;
+  var pendingWildIds = null;
+  var pendingPair = null;   // { ids: [cardId, twinId] } while the pair picker is open
+  var pendingSeven = null;  // { ids, targets, extra } while the 7 swap picker walks the cards
 
   window.gameRenderers.set('uno', {
 
@@ -201,7 +217,10 @@
             '</div>' +
             '<div class="uno-dir" id="unoDirection"></div>' +
             '<div class="uno-last" id="unoLast"></div>' +
+            '<div class="uno-ranking" id="unoRanking"></div>' +
           '</div>' +
+          '<div class="uno-spectators" id="unoSpectators"></div>' +
+          '<div class="uno-watch" id="unoWatch" style="display:none"></div>' +
           '<div class="uno-hand-wrap"><div class="uno-hand" id="unoHand"></div></div>' +
           '<div class="uno-hint" id="unoHint"></div>' +
           '<div class="uno-actions">' +
@@ -224,6 +243,17 @@
             '<button class="btn btn-outline btn-sm uno-swap-skip" id="unoSwapSkip">' + t('uno_swap_skip') + '</button>' +
           '</div>' +
         '</div>' +
+        '<div class="overlay" id="unoPairPicker" style="display:none">' +
+          '<div class="overlay-card">' +
+            '<div style="font-size:18px;font-weight:700;margin-bottom:4px">' + t('uno_pair_title') + '</div>' +
+            '<div style="font-size:13px;color:var(--text-muted);margin-bottom:12px">' + t('uno_pair_hint') + '</div>' +
+            '<div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">' +
+              '<button class="btn btn-outline" id="unoPairOne" type="button">' + t('uno_pair_one') + '</button>' +
+              '<button class="btn btn-accent" id="unoPairBoth" type="button">' + t('uno_pair_both') + '</button>' +
+            '</div>' +
+            '<button class="btn btn-outline btn-sm" id="unoPairCancel" type="button" style="margin-top:12px;width:100%;">' + t('cancel') + '</button>' +
+          '</div>' +
+        '</div>' +
         '<div class="overlay uno-race" id="unoRace" style="display:none">' +
           '<div class="uno-race-card">' +
             '<div class="uno-race-title">UNO</div>' +
@@ -242,17 +272,37 @@
         btn.textContent = COLOR_NAMES[col];
         btn.addEventListener('click', function() {
           document.getElementById('unoColorPicker').style.display = 'none';
-          if (pendingWildCard) {
-            window.makeGameMove({ cardId: pendingWildCard, chosenColor: col });
-            pendingWildCard = null;
+          if (pendingWildIds) {
+            var ids = pendingWildIds;
+            pendingWildIds = null;
+            continuePlay(ids, { chosenColor: col });
           }
         });
         cbox.appendChild(btn);
       });
 
       document.getElementById('unoColorCancel').addEventListener('click', function() {
-        pendingWildCard = null;
+        pendingWildIds = null;
         document.getElementById('unoColorPicker').style.display = 'none';
+      });
+
+      document.getElementById('unoPairOne').addEventListener('click', function() {
+        if (!pendingPair) return;
+        var id = pendingPair.ids[0];
+        pendingPair = null;
+        document.getElementById('unoPairPicker').style.display = 'none';
+        beginPlay([id]);
+      });
+      document.getElementById('unoPairBoth').addEventListener('click', function() {
+        if (!pendingPair) return;
+        var ids = pendingPair.ids.slice();
+        pendingPair = null;
+        document.getElementById('unoPairPicker').style.display = 'none';
+        beginPlay(ids);
+      });
+      document.getElementById('unoPairCancel').addEventListener('click', function() {
+        pendingPair = null;
+        document.getElementById('unoPairPicker').style.display = 'none';
       });
 
       document.getElementById('drawBtn').addEventListener('click', function() {
@@ -267,9 +317,11 @@
       });
       document.getElementById('unoSwapSkip').addEventListener('click', function() {
         document.getElementById('unoSwapPicker').style.display = 'none';
-        if (pendingSevenCard) {
-          window.makeGameMove({ cardId: pendingSevenCard });
-          pendingSevenCard = null;
+        if (pendingSeven) {
+          var ids = pendingSeven.ids;
+          var extra = pendingSeven.extra || {};
+          pendingSeven = null;
+          sendPlay(ids, extra);
         }
       });
       document.getElementById('unoRaceBtn').addEventListener('click', function() {
@@ -284,7 +336,8 @@
       var discard = state.discard || [];
       var deck = state.deck || [];
       var currentPlayer = state.currentPlayer;
-      var isMyTurn = currentPlayer === playerIndex && (winner === null || winner === undefined);
+      var myPlace = placeOf(state, playerIndex);
+      var isMyTurn = currentPlayer === playerIndex && !myPlace && (winner === null || winner === undefined);
       var pendingDraw = state.pendingDraw && state.pendingDraw.player === playerIndex ? state.pendingDraw : null;
       var hand = hands[playerIndex] || [];
       var topCard = discard[0] || null;
@@ -293,15 +346,16 @@
       var discardChanged = discardKey && last.discardKey && discardKey !== last.discardKey;
       var drewCard = last.handSig !== null && handSig !== last.handSig && hand.length > last.handLen;
 
-      var legalPlay = hasLegalPlay(hand, topCard, state.currentColor);
       renderOpponents(hands, currentPlayer, playerIndex, state, winner);
+      renderSpectators(state, playerIndex);
       renderColorBadge(state.currentColor);
       renderDiscard(discard, discardChanged);
-      renderDrawPile(deck, isMyTurn && !pendingDraw && !winner && !legalPlay);
+      renderDrawPile(deck, isMyTurn && !pendingDraw && (winner === null || winner === undefined));
       renderDirection(state.direction);
       renderLastAction(state);
-      renderHand(hand, topCard, state.currentColor, isMyTurn, pendingDraw, drewCard);
-      renderButtons(isMyTurn, pendingDraw, hand, state, winner, legalPlay);
+      renderHand(hand, topCard, state.currentColor, isMyTurn, pendingDraw, drewCard, state, playerIndex);
+      renderButtons(state, hand, isMyTurn, pendingDraw, winner, playerIndex);
+      renderRanking(state);
       renderRace(state, playerIndex);
       renderUnoResult(state);
 
@@ -321,12 +375,20 @@
     for (var i = 0; i < hands.length; i++) {
       if (i === selfIndex) continue;
       var count = (hands[i] && hands[i].length) || 0;
-      var active = i === currentPlayer && (winner === null || winner === undefined) ? ' active-turn' : '';
+      var place = placeOf(state, i);
+      var active = i === currentPlayer && !place && (winner === null || winner === undefined) ? ' active-turn' : '';
       var badge = '';
-      if (count === 1) {
+      if (place) {
+        badge = ' <span class="uno-opp-badge place">' + place + '.</span>';
+      } else if (count === 1) {
         badge = called[i]
           ? ' <span class="uno-opp-badge safe">UNO</span>'
           : ' <span class="uno-opp-badge warn">UNO?</span>';
+      }
+      // Approved spectators show up as a small eye next to the watched player.
+      var watchers = (state.spectate || []).filter(function(e) { return e.to === i && e.approved; });
+      if (watchers.length) {
+        badge += ' <span class="uno-opp-badge watch" title="' + esc(watchers.map(function(e) { return playerName(e.from); }).join(', ')) + '">👁</span>';
       }
       var backs = '';
       for (var b = 0; b < Math.min(count, 7); b++) backs += '<div class="mini-back"></div>';
@@ -338,6 +400,116 @@
       '</div>';
     }
     el.innerHTML = html;
+  }
+
+  // ---- Spectators ---------------------------------------------------------
+  // Finished players may ask to see a hand that is still in play. The owner of
+  // the hand has to allow it and can stop the sharing whenever they want.
+  function renderSpectators(state, playerIndex) {
+    var el = document.getElementById('unoSpectators');
+    var watchEl = document.getElementById('unoWatch');
+    if (!el || !watchEl) return;
+    var entries = state.spectate || [];
+    var myPlace = placeOf(state, playerIndex);
+    var over = state.winner !== null && state.winner !== undefined;
+    var eye = '<span class="uno-watch-eye" aria-hidden="true">👁</span>';
+    var html = '';
+    var i, entry;
+
+    if (!myPlace && !over) {
+      for (i = 0; i < entries.length; i++) {
+        entry = entries[i];
+        if (entry.to !== playerIndex) continue;
+        if (entry.approved) {
+          html += '<div class="uno-watch-row watching">' + eye +
+            '<span class="uno-watch-name">' + tf('uno_watch_watching', esc(playerName(entry.from))) + '</span>' +
+            '<button type="button" class="uno-watch-btn" data-stop="' + entry.from + '">' + t('uno_watch_stop') + '</button></div>';
+        } else {
+          html += '<div class="uno-watch-row">' + eye +
+            '<span class="uno-watch-name">' + tf('uno_watch_ask', esc(playerName(entry.from))) + '</span>' +
+            '<button type="button" class="uno-watch-btn accent" data-allow="' + entry.from + '">' + t('uno_watch_allow') + '</button>' +
+            '<button type="button" class="uno-watch-btn" data-deny="' + entry.from + '">' + t('uno_watch_deny') + '</button></div>';
+        }
+      }
+    } else if (myPlace && !over) {
+      var mine = null;
+      for (i = 0; i < entries.length; i++) if (entries[i].from === playerIndex) mine = entries[i];
+      if (mine) {
+        html += '<div class="uno-watch-row watching">' + eye +
+          '<span class="uno-watch-name">' + (mine.approved
+            ? tf('uno_watch_you_watch', esc(playerName(mine.to)))
+            : tf('uno_watch_pending', esc(playerName(mine.to)))) + '</span>' +
+          '<button type="button" class="uno-watch-btn" data-leave="1">' + t('uno_watch_leave') + '</button></div>';
+      } else {
+        var buttons = '';
+        for (i = 0; i < (state.hands || []).length; i++) {
+          if (i === playerIndex || placeOf(state, i)) continue;
+          buttons += '<button type="button" class="uno-watch-btn" data-ask="' + i + '">' + esc(playerName(i)) + '</button>';
+        }
+        if (buttons) {
+          html += '<div class="uno-watch-row">' + eye + '<span>' + t('uno_watch_pick') + '</span>' + buttons + '</div>';
+        }
+      }
+    }
+    el.innerHTML = html;
+
+    Array.prototype.forEach.call(el.querySelectorAll('[data-ask]'), function(btn) {
+      btn.addEventListener('click', function() {
+        window.makeGameMove({ spectateAsk: parseInt(this.getAttribute('data-ask'), 10) });
+      });
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-allow]'), function(btn) {
+      btn.addEventListener('click', function() {
+        window.makeGameMove({ spectateGrant: parseInt(this.getAttribute('data-allow'), 10) });
+      });
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-deny]'), function(btn) {
+      btn.addEventListener('click', function() {
+        window.makeGameMove({ spectateDeny: parseInt(this.getAttribute('data-deny'), 10) });
+      });
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-stop]'), function(btn) {
+      btn.addEventListener('click', function() {
+        window.makeGameMove({ spectateStop: parseInt(this.getAttribute('data-stop'), 10) });
+      });
+    });
+    Array.prototype.forEach.call(el.querySelectorAll('[data-leave]'), function(btn) {
+      btn.addEventListener('click', function() {
+        window.makeGameMove({ spectateLeave: true });
+      });
+    });
+
+    // The hand the owner agreed to show, if any.
+    var watched = state.spectatorHand;
+    if (watched && watched.seat !== undefined && watched.seat !== null && Array.isArray(watched.cards) && watched.cards.length) {
+      var cards = '';
+      for (i = 0; i < watched.cards.length; i++) {
+        cards += '<div class="uno-card watched">' + cardFace(watched.cards[i]) + '</div>';
+      }
+      watchEl.style.display = '';
+      watchEl.innerHTML = '<div class="uno-watch-title">' +
+        tf('uno_watch_hand', esc(playerName(watched.seat)), cardCountText(watched.cards.length)) + '</div>' +
+        '<div class="uno-hand">' + cards + '</div>';
+    } else {
+      watchEl.style.display = 'none';
+      watchEl.innerHTML = '';
+    }
+
+    // Toasts for the one who asked, the one who answered and the one refused.
+    var res = state.spectateResult;
+    if (res && res.at && res.at !== last.spectateAt) {
+      last.spectateAt = res.at;
+      if (res.from === playerIndex && res.action === 'granted') showToast(tf('uno_watch_granted', playerName(res.to)));
+      else if (res.from === playerIndex && res.action === 'denied') showToast(tf('uno_watch_denied', playerName(res.to)));
+      else if (res.from === playerIndex && res.action === 'stopped') showToast(tf('uno_watch_stopped', playerName(res.to)));
+      else if (res.to === playerIndex && res.action === 'asked') showToast(tf('uno_watch_ask', playerName(res.from)));
+    }
+  }
+
+  function cardCountText(count) {
+    if (count === 1) return t('uno_watch_cards1');
+    if (count >= 2 && count <= 4) return tf('uno_watch_cards2', count);
+    return tf('uno_watch_cards5', count);
   }
 
   function renderColorBadge(color) {
@@ -402,15 +574,18 @@
     }
   }
 
-  function renderHand(hand, topCard, currentColor, isMyTurn, pendingDraw, drewCard) {
+  function renderHand(hand, topCard, currentColor, isMyTurn, pendingDraw, drewCard, state, playerIndex) {
     var el = document.getElementById('unoHand');
     if (!el) return;
+    var place = placeOf(state, playerIndex);
     var html = '';
     for (var i = 0; i < hand.length; i++) {
       var card = hand[i];
       var allowed = !pendingDraw || pendingDraw.cardId === card.id;
-      var playable = isMyTurn && allowed && canPlayCard(card, topCard, currentColor, hand);
+      var jump = !isMyTurn && !place && canJumpInCard(card, topCard, currentColor);
+      var playable = !place && ((isMyTurn && allowed && canPlayCard(card, topCard, currentColor, hand)) || jump);
       var cls = playable ? ' playable' : ' not-playable';
+      if (jump) cls += ' jump-in';
       var fresh = drewCard && i === hand.length - 1 ? ' new-card' : '';
       var drewThis = pendingDraw && pendingDraw.cardId === card.id ? ' drew-this' : '';
       html += '<div class="uno-card' + cls + fresh + drewThis + '" data-card-id="' + card.id + '">' + cardFace(card) + '</div>';
@@ -421,31 +596,47 @@
     for (var j = 0; j < cards.length; j++) {
       (function(cardEl, card) {
         cardEl.addEventListener('click', function() {
-          if (!isMyTurn) { showToast(t('uno_opponent_turn')); return; }
-          if (pendingDraw && pendingDraw.cardId !== card.id) {
+          var st = window._unoState;
+          if (placeOf(st, playerIndex)) return; // already finished: no more moves
+          var jump = !isMyTurn && canJumpInCard(card, topCard, currentColor);
+          if (!isMyTurn && !jump) { showToast(t('uno_opponent_turn')); return; }
+          if (isMyTurn && pendingDraw && pendingDraw.cardId !== card.id) {
             showToast(t('uno_play_drawn_only'));
             return;
           }
-          if (!canPlayCard(card, topCard, currentColor, hand)) {
+          if (isMyTurn && !canPlayCard(card, topCard, currentColor, hand)) {
             showToast(card.value === '+4' && hand.some(function(c) { return c.color === currentColor; })
               ? t('uno_wild4_rule')
               : t('uno_cannot_play'));
             return;
           }
-          if (card.color === 'wild') {
-            pendingWildCard = card.id;
-            document.getElementById('unoColorPicker').style.display = 'flex';
+          // House rule: two identical cards may leave the hand together.
+          var twin = (isMyTurn || jump) && !pendingDraw ? identicalTwin(hand, card) : null;
+          if (twin && pairsEnabled() && pairAllowed(card, state)) {
+            pendingPair = { ids: [card.id, twin.id] };
+            document.getElementById('unoPairPicker').style.display = 'flex';
             return;
           }
-          // The final card wins immediately; no swap target needed then.
-          if (card.value === '7' && sevenRuleEnabled() && hand.length > 1) {
-            openSwapPicker(card);
-            return;
-          }
-          window.makeGameMove({ cardId: card.id });
+          beginPlay([card.id]);
         });
       })(cards[j], hand[j]);
     }
+  }
+
+  function placeOf(state, playerIndex) {
+    var finished = (state && state.finished) || [];
+    var at = finished.indexOf(playerIndex);
+    return at === -1 ? 0 : at + 1;
+  }
+
+  function jumpInEnabled() {
+    var st = window._unoState;
+    return !st || !st._options || st._options.unoJumpIn !== false;
+  }
+
+  function pairsEnabled() {
+    var st = window._unoState;
+    return !st || !st._options || st._options.unoPairs !== false;
   }
 
   function sevenRuleEnabled() {
@@ -453,47 +644,148 @@
     return !st || !st._options || st._options.unoSeven !== false;
   }
 
-  function openSwapPicker(card) {
+  // Jump-in: the pile shows exactly the same card this player is holding.
+  function canJumpInCard(card, topCard, currentColor) {
+    if (!jumpInEnabled() || !card || !topCard) return false;
+    var st = window._unoState;
+    if (st && st.winner !== null && st.winner !== undefined) return false;
+    if (topCard.color === 'wild' || card.color === 'wild') return false;
+    if (card.color === topCard.color && card.value === topCard.value) return true;
+    return false;
+  }
+
+  function identicalTwin(hand, card) {
+    for (var i = 0; i < (hand || []).length; i++) {
+      var other = hand[i];
+      if (other.id === card.id) continue;
+      if (other.color === card.color && other.value === card.value) return other;
+    }
+    return null;
+  }
+
+  // A pair of 7s needs one swap target per card, so it is only offered when at
+  // least two opponents are still in the game.
+  function pairAllowed(card, state) {
+    if (card.value === '7' && sevenRuleEnabled()) return otherActiveSeats(state, []).length >= 2;
+    return true;
+  }
+
+  function otherActiveSeats(state, exclude) {
+    var seats = [];
+    for (var i = 0; i < ((state && state.hands) || []).length; i++) {
+      if (i === window._unoSelf) continue;
+      if ((exclude || []).indexOf(i) !== -1) continue;
+      if (placeOf(state, i)) continue;
+      seats.push(i);
+    }
+    return seats;
+  }
+
+  function findCardById(id) {
+    var st = window._unoState;
+    var hand = (st && st.hands && st.hands[window._unoSelf]) || [];
+    for (var i = 0; i < hand.length; i++) if (hand[i].id === id) return hand[i];
+    return null;
+  }
+
+  function beginPlay(ids) {
+    var card = findCardById(ids[0]);
+    if (!card) return;
+    if (card.color === 'wild') {
+      pendingWildIds = ids.slice();
+      document.getElementById('unoColorPicker').style.display = 'flex';
+      return;
+    }
+    continuePlay(ids, {});
+  }
+
+  function continuePlay(ids, extra) {
     var state = window._unoState;
-    if (!state) { window.makeGameMove({ cardId: card.id }); return; }
-    pendingSevenCard = card.id;
+    var card = findCardById(ids[0]);
+    var hand = (state && state.hands && state.hands[window._unoSelf]) || [];
+    var remaining = hand.length - ids.length;
+    // The final card ends the turn at once; no swap target is needed then.
+    if (card && card.value === '7' && sevenRuleEnabled() && remaining > 0 && otherActiveSeats(state, []).length) {
+      openSwapPicker(ids, [], extra);
+      return;
+    }
+    sendPlay(ids, extra);
+  }
+
+  function sendPlay(ids, extra) {
+    var move = {};
+    for (var key in extra) if (Object.prototype.hasOwnProperty.call(extra, key)) move[key] = extra[key];
+    if (ids.length === 1) move.cardId = ids[0];
+    else move.cardIds = ids.slice();
+    window.makeGameMove(move);
+  }
+
+  function openSwapPicker(ids, targets, extra) {
+    var state = window._unoState;
+    if (!state) { sendPlay(ids, extra); return; }
+    pendingSeven = { ids: ids.slice(), targets: targets.slice(), extra: extra || {} };
+    var seats = otherActiveSeats(state, targets);
+    if (!seats.length) {
+      sendPlay(ids, extra);
+      pendingSeven = null;
+      return;
+    }
     var list = document.getElementById('unoSwapList');
     var html = '';
-    for (var i = 0; i < (state.hands || []).length; i++) {
-      if (i === window._unoSelf) continue;
-      var count = (state.hands[i] || []).length;
-      html += '<button type="button" class="uno-swap-option" data-target="' + i + '">' +
-        '<span>' + playerName(i) + '</span>' +
+    for (var i = 0; i < seats.length; i++) {
+      var seat = seats[i];
+      var count = (state.hands[seat] || []).length;
+      html += '<button type="button" class="uno-swap-option" data-target="' + seat + '">' +
+        '<span>' + playerName(seat) + '</span>' +
         '<span class="swap-count">' + count + ' ' + t('uno_cards') + '</span></button>';
     }
     list.innerHTML = html;
     Array.prototype.forEach.call(list.querySelectorAll('.uno-swap-option'), function(btn) {
       btn.addEventListener('click', function() {
         var target = parseInt(this.getAttribute('data-target'), 10);
+        var picked = (pendingSeven ? pendingSeven.targets : targets).concat([target]);
+        var pendingExtra = pendingSeven ? pendingSeven.extra : (extra || {});
+        if (picked.length < ids.length && otherActiveSeats(state, picked).length) {
+          openSwapPicker(ids, picked, pendingExtra);
+          return;
+        }
         document.getElementById('unoSwapPicker').style.display = 'none';
-        window.makeGameMove({ cardId: pendingSevenCard, swapTarget: target });
-        pendingSevenCard = null;
+        pendingSeven = null;
+        var merged = {};
+        for (var key in pendingExtra) if (Object.prototype.hasOwnProperty.call(pendingExtra, key)) merged[key] = pendingExtra[key];
+        merged.swapTargets = picked;
+        sendPlay(ids, merged);
       });
     });
     document.getElementById('unoSwapPicker').style.display = 'flex';
   }
 
-  function renderButtons(isMyTurn, pendingDraw, hand, state, winner, legalPlay) {
+  function renderButtons(state, hand, isMyTurn, pendingDraw, winner, playerIndex) {
     var drawBtn = document.getElementById('drawBtn');
     var endBtn = document.getElementById('endTurnBtn');
     var hint = document.getElementById('unoHint');
     if (!drawBtn || !endBtn || !hint) return;
 
     var over = winner !== null && winner !== undefined;
-    drawBtn.style.display = isMyTurn ? '' : 'none';
-    // You may only draw with no legal card in hand.
-    drawBtn.disabled = !!pendingDraw || over || !!legalPlay;
-    drawBtn.title = legalPlay ? t('uno_have_playable_hint') : '';
+    var place = placeOf(state, playerIndex);
+    var topCard = (state.discard && state.discard[0]) || null;
+    var jumpable = !place && !over && !isMyTurn && (hand || []).some(function(card) {
+      return canJumpInCard(card, topCard, state.currentColor);
+    });
+    drawBtn.style.display = isMyTurn && !place ? '' : 'none';
+    // Drawing is allowed whenever it is your turn, even with a playable card.
+    drawBtn.disabled = !!pendingDraw || over || !!place;
+    drawBtn.title = '';
     drawBtn.textContent = t('uno_draw');
-    endBtn.style.display = pendingDraw ? '' : 'none';
+    endBtn.style.display = pendingDraw && !place ? '' : 'none';
 
     if (over) {
       hint.textContent = '';
+      hint.className = 'uno-hint';
+      return;
+    }
+    if (place) {
+      hint.textContent = tf('uno_finished_place', place);
       hint.className = 'uno-hint';
       return;
     }
@@ -507,13 +799,23 @@
       hint.className = 'uno-hint warn';
       return;
     }
-    if (isMyTurn && legalPlay) {
-      hint.textContent = t('uno_have_playable_hint');
-      hint.className = 'uno-hint';
+    if (jumpable) {
+      hint.textContent = t('uno_jump_in_hint');
+      hint.className = 'uno-hint warn';
       return;
     }
     hint.textContent = '';
     hint.className = 'uno-hint';
+  }
+
+  function renderRanking(state) {
+    var el = document.getElementById('unoRanking');
+    if (!el) return;
+    var finished = (state && state.finished) || [];
+    if (!finished.length) { el.textContent = ''; return; }
+    var parts = [];
+    for (var i = 0; i < finished.length; i++) parts.push((i + 1) + '. ' + playerName(finished[i]));
+    el.textContent = t('uno_ranking') + ': ' + parts.join(' · ');
   }
 
   function renderRace(state, playerIndex) {
@@ -557,10 +859,6 @@
     } else {
       showToast(tf('uno_call_timeout', target));
     }
-  }
-
-  function hasLegalPlay(hand, topCard, currentColor) {
-    return (hand || []).some(function(card) { return canPlayCard(card, topCard, currentColor, hand); });
   }
 
   function canPlayCard(card, topCard, currentColor, hand) {
