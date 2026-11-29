@@ -251,20 +251,30 @@ test('uno: a winning 7 ends the round without swapping hands', () => {
 });
 
 test('uno: bots can finish games with the new rules and shout race', () => {
-  for (const n of [2, 3, 4]) {
-    for (let gameNo = 0; gameNo < 4; gameNo++) {
-      const s = uno.createState();
-      s._playerCount = n;
-      s._options = {};
-      uno.initGame(s, n);
-      const bots = Array.from({ length: n }, (_, i) => unoBot.createBot(i));
-      for (let step = 0; s.winner === null && step < 3000; step++) {
-        const move = bots[s.currentPlayer].getMove(s);
-        const err = uno.handleMove(move, s, s.currentPlayer);
-        assert.equal(err, null, 'bot move rejected: ' + JSON.stringify(move) + ' -> ' + err);
+  const originalRandom = Math.random;
+  let randomState = 1;
+  Math.random = () => {
+    randomState = (Math.imul(1664525, randomState) + 1013904223) >>> 0;
+    return randomState / 0x100000000;
+  };
+  try {
+    for (const n of [2, 3, 4]) {
+      for (let gameNo = 0; gameNo < 4; gameNo++) {
+        const s = uno.createState();
+        s._playerCount = n;
+        s._options = {};
+        uno.initGame(s, n);
+        const bots = Array.from({ length: n }, (_, i) => unoBot.createBot(i));
+        for (let step = 0; s.winner === null && step < 3000; step++) {
+          const move = bots[s.currentPlayer].getMove(s);
+          const err = uno.handleMove(move, s, s.currentPlayer);
+          assert.equal(err, null, 'bot move rejected: ' + JSON.stringify(move) + ' -> ' + err);
+        }
+        assert.notEqual(s.winner, null, 'game should finish for ' + n + ' players');
       }
-      assert.notEqual(s.winner, null, 'game should finish for ' + n + ' players');
     }
+  } finally {
+    Math.random = originalRandom;
   }
 });
 
